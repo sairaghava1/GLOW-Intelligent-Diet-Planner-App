@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GLOW – Intelligent Diet Planner</title>
+<style>
+  :root {
+    --green:   #10B981; --green-d: #059669; --green-l: #D1FAE5;
+    --blue:    #3B82F6; --blue-l:  #EFF6FF;
+    --orange:  #F59E0B; --orange-l:#FEF3C7;
+    --red:     #EF4444; --red-l:   #FEE2E2;
+    --gray:    #64748B; --gray-l:  #F1F5F9;
+    --dark:    #1E293B; --white:   #FFFFFF;
+    --radius:  12px;    --shadow:  0 4px 24px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #F8FAF9;
+         color: var(--dark); min-height: 100vh; }
+
+  /* ── NAV ── */
+  nav { background: var(--white); border-bottom: 1px solid #E2E8F0;
+        padding: 0 32px; display: flex; align-items: center;
+        justify-content: space-between; height: 64px;
+        position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+  .logo { font-size: 1.6rem; font-weight: 800; color: var(--green);
+          letter-spacing: -1px; }
+  .logo span { color: var(--gray); font-weight: 400; font-size: 0.85rem;
+               letter-spacing: 0; margin-left: 6px; }
+  .nav-links { display: flex; gap: 24px; }
+  .nav-links a { text-decoration: none; color: var(--gray); font-size: 0.9rem;
+                 font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--green); }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── HERO ── */
+  .hero { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 50%, #A7F3D0 100%);
+          padding: 80px 32px; text-align: center; }
+  .hero h1 { font-size: 3rem; font-weight: 800; color: var(--dark);
+             line-height: 1.1; margin-bottom: 16px; }
+  .hero h1 em { color: var(--green); font-style: normal; }
+  .hero p { font-size: 1.15rem; color: var(--gray); max-width: 560px;
+            margin: 0 auto 36px; line-height: 1.7; }
+  .btn { display: inline-block; padding: 14px 32px; border-radius: 50px;
+         font-size: 1rem; font-weight: 600; cursor: pointer; border: none;
+         transition: all 0.2s; text-decoration: none; }
+  .btn-primary { background: var(--green); color: white; box-shadow: 0 4px 14px rgba(16,185,129,0.4); }
+  .btn-primary:hover { background: var(--green-d); transform: translateY(-2px);
+                       box-shadow: 0 6px 20px rgba(16,185,129,0.5); }
+  .btn-outline { background: transparent; color: var(--green);
+                 border: 2px solid var(--green); margin-left: 12px; }
+  .btn-outline:hover { background: var(--green-l); }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr);
+              gap: 24px; padding: 64px 32px; max-width: 1100px; margin: 0 auto; }
+  .feature-card { background: var(--white); border-radius: var(--radius);
+                  padding: 28px; box-shadow: var(--shadow); transition: transform 0.2s; }
+  .feature-card:hover { transform: translateY(-4px); }
+  .feature-icon { font-size: 2rem; margin-bottom: 12px; }
+  .feature-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+  .feature-card p { font-size: 0.88rem; color: var(--gray); line-height: 1.6; }
+
+  /* ── FORM ── */
+  .form-container { max-width: 680px; margin: 48px auto; padding: 0 24px; }
+  .form-card { background: var(--white); border-radius: 16px;
+               padding: 40px; box-shadow: var(--shadow); }
+  .form-card h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 6px; }
+  .form-card .subtitle { color: var(--gray); font-size: 0.9rem; margin-bottom: 28px; }
+  .progress-bar { height: 4px; background: #E2E8F0; border-radius: 4px;
+                  margin-bottom: 32px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--green);
+                   transition: width 0.4s ease; border-radius: 4px; }
+  .form-step { display: none; }
+  .form-step.active { display: block; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { margin-bottom: 20px; }
+  label { display: block; font-size: 0.85rem; font-weight: 600;
+          color: var(--dark); margin-bottom: 6px; }
+  input, select { width: 100%; padding: 11px 14px; border: 1.5px solid #E2E8F0;
+                  border-radius: 8px; font-size: 0.95rem; outline: none;
+                  transition: border-color 0.2s; background: var(--white); }
+  input:focus, select:focus { border-color: var(--green); }
+  .unit-row { display: flex; gap: 8px; }
+  .unit-row input { flex: 1; }
+  .unit-badge { background: var(--gray-l); border-radius: 8px; padding: 11px 14px;
+                font-size: 0.85rem; color: var(--gray); white-space: nowrap; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag { padding: 7px 14px; border-radius: 50px; border: 1.5px solid #E2E8F0;
+         font-size: 0.85rem; cursor: pointer; transition: all 0.2s;
+         background: var(--white); color: var(--dark); user-select: none; }
+  .tag.selected { background: var(--green); border-color: var(--green);
+                  color: white; font-weight: 600; }
+  .step-nav { display: flex; justify-content: space-between; margin-top: 28px; }
+  .bmi-display { background: var(--green-l); border-radius: 10px;
+                 padding: 14px 18px; margin-bottom: 20px; display: none; }
+  .bmi-display .bmi-val { font-size: 1.8rem; font-weight: 800; color: var(--green); }
+  .bmi-display .bmi-label { font-size: 0.85rem; color: var(--gray-d,#374151); }
+
+  /* ── RESULTS ── */
+  .results-container { max-width: 960px; margin: 0 auto; padding: 40px 24px; }
+  .results-header { text-align: center; margin-bottom: 36px; }
+  .results-header h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 8px; }
+  .results-header p { color: var(--gray); }
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+  .stat-card { background: var(--white); border-radius: var(--radius);
+               padding: 20px; box-shadow: var(--shadow); text-align: center; }
+  .stat-card .val { font-size: 1.6rem; font-weight: 800; }
+  .stat-card .lbl { font-size: 0.78rem; color: var(--gray); margin-top: 4px; }
+  .meal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .meal-card { background: var(--white); border-radius: var(--radius);
+               padding: 24px; box-shadow: var(--shadow); }
+  .meal-card .meal-header { display: flex; align-items: center; gap: 10px;
+                             margin-bottom: 16px; padding-bottom: 12px;
+                             border-bottom: 1px solid #F1F5F9; }
+  .meal-icon { font-size: 1.5rem; }
+  .meal-name { font-weight: 700; font-size: 1rem; }
+  .meal-cals { font-size: 0.8rem; color: var(--gray); margin-top: 2px; }
+  .food-item { display: flex; justify-content: space-between; align-items: center;
+               padding: 8px 0; border-bottom: 1px dashed #F1F5F9; font-size: 0.88rem; }
+  .food-item:last-child { border-bottom: none; }
+  .food-item .macros { display: flex; gap: 8px; }
+  .macro-pill { font-size: 0.72rem; padding: 2px 7px; border-radius: 50px;
+                font-weight: 600; }
+  .p-pill { background: var(--blue-l); color: var(--blue); }
+  .c-pill { background: var(--orange-l); color: var(--orange); }
+  .f-pill { background: var(--red-l); color: var(--red); }
+  .tip-box { background: var(--green-l); border-radius: var(--radius);
+             padding: 20px 24px; margin-top: 28px; }
+  .tip-box h4 { color: var(--green-d); font-size: 0.9rem;
+                margin-bottom: 10px; font-weight: 700; }
+  .tip-box ul { padding-left: 18px; }
+  .tip-box li { font-size: 0.88rem; color: #065F46; line-height: 1.8; }
+  .back-btn { background: none; border: none; color: var(--green); cursor: pointer;
+              font-size: 0.9rem; font-weight: 600; margin-bottom: 24px;
+              display: flex; align-items: center; gap: 6px; }
+  .back-btn:hover { text-decoration: underline; }
+
+  @media (max-width: 640px) {
+    .features { grid-template-columns: 1fr; padding: 32px 16px; }
+    .form-row { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .meal-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">GLOW <span>Intelligent Diet Planner</span></div>
+  <div class="nav-links">
+    <a href="#" onclick="showScreen('home')">Home</a>
+    <a href="#" onclick="showScreen('planner')">Get My Plan</a>
+  </div>
+</nav>
+
+<!-- ── HOME ── -->
+<div id="home" class="screen active">
+  <div class="hero">
+    <h1>Eat Smart.<br><em>Glow Different.</em></h1>
+    <p>Your personalised AI-powered meal plan based on your BMI, lifestyle, and dietary preferences. Science-backed. Completely free.</p>
+    <button class="btn btn-primary" onclick="showScreen('planner')">Get My Free Plan</button>
+    <button class="btn btn-outline" onclick="showScreen('planner')">How It Works</button>
+  </div>
+
+  <div class="features">
+    <div class="feature-card">
+      <div class="feature-icon">🧬</div>
+      <h3>BMI-Based Personalisation</h3>
+      <p>We calculate your BMI and TDEE (Total Daily Energy Expenditure) to build a calorie target tailored to your body.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🍽️</div>
+      <h3>Full Day Meal Plans</h3>
+      <p>Breakfast, lunch, dinner, and snacks — with exact macros (protein, carbs, fat) for every meal.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Goal-Driven Nutrition</h3>
+      <p>Whether you want to lose weight, build muscle, or maintain — your plan adapts to your specific fitness goal.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🥗</div>
+      <h3>Diet Preference Support</h3>
+      <p>Vegetarian, vegan, keto, high-protein — we support a wide range of dietary preferences and restrictions.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Macro Breakdown</h3>
+      <p>See exactly how much protein, carbohydrates, and fat you need daily to hit your goals efficiently.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💡</div>
+      <h3>Actionable Tips</h3>
+      <p>Personalised nutrition tips based on your activity level, goal, and dietary lifestyle.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── PLANNER FORM ── -->
+<div id="planner" class="screen">
+  <div class="form-container">
+    <div class="form-card">
+      <h2>Build Your Meal Plan</h2>
+      <p class="subtitle">Answer a few questions and we'll generate your personalised plan instantly.</p>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress" style="width:33%"></div>
+      </div>
+
+      <!-- Step 1: Body Metrics -->
+      <div class="form-step active" id="step1">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Age</label>
+            <div class="unit-row">
+              <input type="number" id="age" placeholder="25" min="10" max="100">
+              <div class="unit-badge">years</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Gender</label>
+            <select id="gender">
+              <option value="">Select</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Height</label>
+            <div class="unit-row">
+              <input type="number" id="height" placeholder="170" min="100" max="250" oninput="calcBMI()">
+              <div class="unit-badge">cm</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Weight</label>
+            <div class="unit-row">
+              <input type="number" id="weight" placeholder="70" min="30" max="300" oninput="calcBMI()">
+              <div class="unit-badge">kg</div>
+            </div>
+          </div>
+        </div>
+        <div class="bmi-display" id="bmiDisplay">
+          <div class="bmi-val" id="bmiVal">—</div>
+          <div class="bmi-label" id="bmiLabel">Your BMI</div>
+        </div>
+        <div class="step-nav">
+          <button class="btn btn-outline" onclick="showScreen('home')">← Back</button>
+          <button class="btn btn-primary" onclick="nextStep(1)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Lifestyle -->
+      <div class="form-step" id="step2">
+        <div class="form-group">
+          <label>Activity Level</label>
+          <select id="activity">
+            <option value="">Select your activity level</option>
+            <option value="sedentary">Sedentary (little to no exercise)</option>
+            <option value="light">Lightly Active (1–3 days/week)</option>
+            <option value="moderate">Moderately Active (3–5 days/week)</option>
+            <option value="active">Very Active (6–7 days/week)</option>
+            <option value="athlete">Athlete (2× per day)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Your Goal</label>
+          <div class="tag-group" id="goalTags">
+            <div class="tag" onclick="selectTag(this,'goalTags')">🔥 Lose Weight</div>
+            <div class="tag" onclick="selectTag(this,'goalTags')">💪 Build Muscle</div>
+            <div class="tag" onclick="selectTag(this,'goalTags')">⚖️ Maintain Weight</div>
+            <div class="tag" onclick="selectTag(this,'goalTags')">🏃 Improve Fitness</div>
+          </div>
+        </div>
+        <div class="step-nav">
+          <button class="btn btn-outline" onclick="prevStep(2)">← Back</button>
+          <button class="btn btn-primary" onclick="nextStep(2)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Diet Preferences -->
+      <div class="form-step" id="step3">
+        <div class="form-group">
+          <label>Diet Type</label>
+          <div class="tag-group" id="dietTags">
+            <div class="tag" onclick="selectTag(this,'dietTags')">🥩 No Restriction</div>
+            <div class="tag" onclick="selectTag(this,'dietTags')">🥗 Vegetarian</div>
+            <div class="tag" onclick="selectTag(this,'dietTags')">🌱 Vegan</div>
+            <div class="tag" onclick="selectTag(this,'dietTags')">🥑 Keto</div>
+            <div class="tag" onclick="selectTag(this,'dietTags')">💪 High Protein</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Allergies / Avoid</label>
+          <div class="tag-group" id="allergyTags">
+            <div class="tag" onclick="toggleTag(this)">🥜 Nuts</div>
+            <div class="tag" onclick="toggleTag(this)">🥛 Dairy</div>
+            <div class="tag" onclick="toggleTag(this)">🌾 Gluten</div>
+            <div class="tag" onclick="toggleTag(this)">🐟 Fish</div>
+            <div class="tag" onclick="toggleTag(this)">🥚 Eggs</div>
+          </div>
+        </div>
+        <div class="step-nav">
+          <button class="btn btn-outline" onclick="prevStep(3)">← Back</button>
+          <button class="btn btn-primary" onclick="generatePlan()">Generate My Plan ✨</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── RESULTS ── -->
+<div id="results" class="screen">
+  <div class="results-container">
+    <button class="back-btn" onclick="showScreen('planner')">← Edit My Inputs</button>
+    <div class="results-header">
+      <h2 id="resultsTitle">Your Personalised Meal Plan</h2>
+      <p id="resultsSubtitle"></p>
+    </div>
+    <div class="stats-row" id="statsRow"></div>
+    <div class="meal-grid" id="mealGrid"></div>
+    <div class="tip-box" id="tipBox"></div>
+  </div>
+</div>
+
+<script>
+let currentStep = 1;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function calcBMI() {
+  const h = parseFloat(document.getElementById('height').value);
+  const w = parseFloat(document.getElementById('weight').value);
+  if (!h || !w) return;
+  const bmi = (w / ((h/100)**2)).toFixed(1);
+  const display = document.getElementById('bmiDisplay');
+  display.style.display = 'block';
+  document.getElementById('bmiVal').textContent = bmi;
+  let label = bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Normal Weight' : bmi < 30 ? 'Overweight' : 'Obese';
+  document.getElementById('bmiLabel').textContent = `BMI: ${bmi} — ${label}`;
+}
+
+function selectTag(el, groupId) {
+  document.querySelectorAll(`#${groupId} .tag`).forEach(t => t.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function toggleTag(el) { el.classList.toggle('selected'); }
+
+function nextStep(from) {
+  if (from === 1) {
+    if (!document.getElementById('age').value || !document.getElementById('gender').value ||
+        !document.getElementById('height').value || !document.getElementById('weight').value) {
+      alert('Please fill in all fields.'); return;
+    }
+  }
+  if (from === 2) {
+    if (!document.getElementById('activity').value ||
+        !document.querySelector('#goalTags .tag.selected')) {
+      alert('Please select your activity level and goal.'); return;
+    }
+  }
+  document.getElementById(`step${from}`).classList.remove('active');
+  document.getElementById(`step${from+1}`).classList.add('active');
+  document.getElementById('progress').style.width = `${(from+1)/3*100}%`;
+}
+
+function prevStep(from) {
+  document.getElementById(`step${from}`).classList.remove('active');
+  document.getElementById(`step${from-1}`).classList.add('active');
+  document.getElementById('progress').style.width = `${(from-1)/3*100}%`;
+}
+
+function calcTDEE(weight, height, age, gender, activity) {
+  // Mifflin-St Jeor BMR
+  let bmr = gender === 'male'
+    ? 10*weight + 6.25*height - 5*age + 5
+    : 10*weight + 6.25*height - 5*age - 161;
+  const multipliers = { sedentary:1.2, light:1.375, moderate:1.55, active:1.725, athlete:1.9 };
+  return Math.round(bmr * (multipliers[activity] || 1.55));
+}
+
+function generatePlan() {
+  const age      = parseInt(document.getElementById('age').value);
+  const gender   = document.getElementById('gender').value;
+  const height   = parseFloat(document.getElementById('height').value);
+  const weight   = parseFloat(document.getElementById('weight').value);
+  const activity = document.getElementById('activity').value;
+  const goalEl   = document.querySelector('#goalTags .tag.selected');
+  const dietEl   = document.querySelector('#dietTags .tag.selected');
+
+  if (!dietEl) { alert('Please select a diet type.'); return; }
+
+  const goal  = goalEl ? goalEl.textContent : '⚖️ Maintain Weight';
+  const diet  = dietEl.textContent;
+  const bmi   = (weight / ((height/100)**2)).toFixed(1);
+  let tdee    = calcTDEE(weight, height, age, gender, activity);
+
+  let targetCals = tdee;
+  if (goal.includes('Lose'))     targetCals = tdee - 400;
+  if (goal.includes('Muscle'))   targetCals = tdee + 300;
+  if (diet.includes('Keto'))     targetCals = Math.min(targetCals, 1800);
+
+  // Macro split
+  let proteinPct = goal.includes('Muscle') || diet.includes('High Protein') ? 0.35 : 0.25;
+  let fatPct     = diet.includes('Keto') ? 0.65 : 0.30;
+  let carbPct    = 1 - proteinPct - fatPct;
+
+  const proteinG = Math.round(targetCals * proteinPct / 4);
+  const carbG    = Math.round(targetCals * carbPct / 4);
+  const fatG     = Math.round(targetCals * fatPct / 9);
+
+  // Meal database
+  const isVeg   = diet.includes('Vegetarian') || diet.includes('Vegan');
+  const isVegan = diet.includes('Vegan');
+  const isKeto  = diet.includes('Keto');
+
+  const meals = {
+    breakfast: isKeto
+      ? [["Scrambled eggs (3)",350,"P:22g","C:2g","F:28g"],
+         ["Avocado (½)",160,"P:2g","C:3g","F:15g"],
+         ["Black coffee",5,"P:0g","C:0g","F:0g"]]
+      : isVegan
+      ? [["Oats with almond milk",290,"P:8g","C:52g","F:6g"],
+         ["Banana",90,"P:1g","C:23g","F:0g"],
+         ["Chia seeds (1 tbsp)",60,"P:2g","C:5g","F:4g"]]
+      : isVeg
+      ? [["Greek yogurt bowl",200,"P:15g","C:22g","F:4g"],
+         ["Mixed berries",60,"P:1g","C:14g","F:0g"],
+         ["Almonds (10)",70,"P:3g","C:2g","F:6g"]]
+      : [["Oats + milk",280,"P:12g","C:46g","F:6g"],
+         ["Boiled eggs (2)",140,"P:12g","C:1g","F:10g"],
+         ["Orange",60,"P:1g","C:15g","F:0g"]],
+
+    lunch: isKeto
+      ? [["Grilled chicken thigh",280,"P:28g","C:0g","F:18g"],
+         ["Caesar salad (no croutons)",180,"P:5g","C:4g","F:16g"],
+         ["Olive oil drizzle",40,"P:0g","C:0g","F:5g"]]
+      : isVegan
+      ? [["Lentil & veggie curry",340,"P:18g","C:52g","F:6g"],
+         ["Brown rice (¾ cup)",165,"P:4g","C:35g","F:1g"],
+         ["Cucumber salad",30,"P:1g","C:5g","F:0g"]]
+      : isVeg
+      ? [["Paneer tikka (150g)",270,"P:20g","C:6g","F:18g"],
+         ["Roti (2)",160,"P:5g","C:32g","F:2g"],
+         ["Dal (½ cup)",110,"P:7g","C:18g","F:1g"]]
+      : [["Grilled chicken breast",250,"P:46g","C:0g","F:5g"],
+         ["Brown rice (1 cup)",220,"P:5g","C:46g","F:2g"],
+         ["Stir-fried veggies",80,"P:2g","C:14g","F:2g"]],
+
+    snack: isKeto
+      ? [["Cheese cubes (30g)",120,"P:7g","C:1g","F:10g"],
+         ["Walnuts (10)",130,"P:3g","C:3g","F:13g"]]
+      : isVegan
+      ? [["Hummus + veggie sticks",140,"P:5g","C:16g","F:6g"],
+         ["Apple",80,"P:0g","C:21g","F:0g"]]
+      : [["Peanut butter (2 tbsp) + banana",280,"P:8g","C:34g","F:12g"],
+         ["Green tea",3,"P:0g","C:0g","F:0g"]],
+
+    dinner: isKeto
+      ? [["Salmon fillet (150g)",280,"P:34g","C:0g","F:16g"],
+         ["Steamed broccoli (1 cup)",55,"P:4g","C:10g","F:1g"],
+         ["Butter (1 tsp)",35,"P:0g","C:0g","F:4g"]]
+      : isVegan
+      ? [["Chickpea stir-fry",290,"P:14g","C:42g","F:6g"],
+         ["Quinoa (½ cup cooked)",111,"P:4g","C:20g","F:2g"],
+         ["Spinach salad",40,"P:3g","C:5g","F:1g"]]
+      : isVeg
+      ? [["Egg bhurji (3 eggs)",210,"P:18g","C:4g","F:14g"],
+         ["Chapati (2)",160,"P:5g","C:32g","F:2g"],
+         ["Mixed veg sabzi",90,"P:2g","C:14g","F:3g"]]
+      : [["Baked salmon (150g)",280,"P:34g","C:0g","F:16g"],
+         ["Sweet potato (1 med)",130,"P:3g","C:30g","F:0g"],
+         ["Green beans",35,"P:2g","C:7g","F:0g"]]
+  };
+
+  const mealCals = { breakfast: Math.round(targetCals*0.25), lunch: Math.round(targetCals*0.35),
+                     snack: Math.round(targetCals*0.10), dinner: Math.round(targetCals*0.30) };
+
+  const tips = {
+    'Lose': ['Drink 2.5L+ of water daily — hunger is often thirst','Eat slowly; it takes 20 min for fullness signals to reach your brain','Prioritise protein at every meal to preserve muscle while losing fat','Avoid liquid calories (juice, soda, alcohol) — they add up fast'],
+    'Muscle': ['Eat within 30 minutes post-workout for maximum muscle protein synthesis','Aim for 1.6–2.2g of protein per kg of bodyweight daily','Prioritise compound lifts: squats, deadlifts, bench press, rows','Sleep 7–9 hours — 70% of muscle growth happens during deep sleep'],
+    'Maintain': ['Track your meals for at least 2 weeks to build awareness','Maintain consistent meal timing to stabilise hunger hormones','Include a variety of colours on your plate for micronutrient balance','Aim for 150 min of moderate activity per week'],
+    'Fitness': ['Fuel workouts with complex carbs 1–2 hours before training','Hydrate consistently — even mild dehydration reduces performance by 10%','Recovery days are as important as training days','Include mobility work to prevent injury and improve performance'],
+  };
+
+  const goalKey = goal.includes('Lose') ? 'Lose' : goal.includes('Muscle') ? 'Muscle' :
+                  goal.includes('Maintain') ? 'Maintain' : 'Fitness';
+
+  // Render
+  document.getElementById('resultsTitle').textContent = `Your ${diet.replace(/[🥩🥗🌱🥑💪]/g,'').trim()} Meal Plan`;
+  document.getElementById('resultsSubtitle').textContent =
+    `Goal: ${goal}  ·  BMI: ${bmi}  ·  ${gender === 'male' ? 'Male' : 'Female'}, ${age} yrs`;
+
+  document.getElementById('statsRow').innerHTML = [
+    [`${targetCals}`, 'kcal / day', BLUE],
+    [`${proteinG}g`, 'Protein', GREEN],
+    [`${carbG}g`, 'Carbohydrates', ORANGE],
+    [`${fatG}g`, 'Fat', RED],
+  ].map(([v,l,c]) => `
+    <div class="stat-card">
+      <div class="val" style="color:${c}">${v}</div>
+      <div class="lbl">${l}</div>
+    </div>`).join('');
+
+  const mealMeta = [
+    {key:'breakfast', icon:'🌅', name:'Breakfast'},
+    {key:'lunch',     icon:'☀️',  name:'Lunch'},
+    {key:'snack',     icon:'🍎',  name:'Snack'},
+    {key:'dinner',    icon:'🌙',  name:'Dinner'},
+  ];
+
+  document.getElementById('mealGrid').innerHTML = mealMeta.map(m => `
+    <div class="meal-card">
+      <div class="meal-header">
+        <span class="meal-icon">${m.icon}</span>
+        <div>
+          <div class="meal-name">${m.name}</div>
+          <div class="meal-cals">~${mealCals[m.key]} kcal</div>
+        </div>
+      </div>
+      ${meals[m.key].map(([food,,,p,c,f]) => `
+        <div class="food-item">
+          <span>${food}</span>
+          <div class="macros">
+            <span class="macro-pill p-pill">${p}</span>
+            <span class="macro-pill c-pill">${c}</span>
+            <span class="macro-pill f-pill">${f}</span>
+          </div>
+        </div>`).join('')}
+    </div>`).join('');
+
+  document.getElementById('tipBox').innerHTML = `
+    <h4>💡 Tips for Your Goal: ${goal}</h4>
+    <ul>${(tips[goalKey]||tips['Maintain']).map(t=>`<li>${t}</li>`).join('')}</ul>`;
+
+  showScreen('results');
+}
+
+const BLUE='#3B82F6', GREEN='#10B981', ORANGE='#F59E0B', RED='#EF4444';
+</script>
+</body>
+</html>
